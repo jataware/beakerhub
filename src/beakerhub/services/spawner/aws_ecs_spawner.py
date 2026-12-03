@@ -9,6 +9,7 @@ from typing import Any, Literal
 
 import boto3
 import traitlets
+from boto3.exceptions import ResourceNotExistsError
 from kubespawner.slugs import strip_and_hash
 from traitlets import Bool, Dict, Integer, Instance, List, Unicode, default
 from traitlets.config import Config
@@ -308,9 +309,12 @@ class BeakerAwsECSSpawner(BeakerhubImageSpawner):
             response = tagging_client.get_resources(**request)
             for resource in response.get("ResourceTagMappingList", []):
                 candidate_id = resource["ResourceARN"].rsplit("/", maxsplit=1)[-1]
-                described = efs_client.describe_access_points(
-                    AccessPointId=candidate_id
-                )
+                try:
+                    described = efs_client.describe_access_points(
+                        AccessPointId=candidate_id
+                    )
+                except efs_client.exceptions.AccessPointNotFound:
+                    continue
                 access_points = described.get("AccessPoints", [])
                 if not access_points:
                     continue
