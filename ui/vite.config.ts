@@ -17,7 +17,7 @@ const proxies = {
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: baseUrl,
+  base: process.env.BASE_URL || './',
   define: {
     global: 'globalThis',
   },

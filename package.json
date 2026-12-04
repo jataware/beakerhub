@@ -5,7 +5,7 @@
     "ui"
   ],
   "scripts": {
-    "ui:build": "npm run build --workspace=beakerhub-ui --outDir=./html",
+    "ui:build": "npm run build --workspace=beakerhub-ui",
     "ui:dev": "npm run dev --workspace=beakerhub-ui",
     "ui:test": "npm run test:unit --workspace=beakerhub-ui"
   },

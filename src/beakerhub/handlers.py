@@ -1,4 +1,5 @@
 """Custom Tornado handlers for serving Vue SPA."""
+import html as html_lib
 import json
 import logging
 import os
@@ -66,6 +67,8 @@ class VueSPAHandler(BaseHandler):
         config_json = json.dumps(config).replace("</", "<\\/")
         # html = html.replace('{{ siteConfig }}', config_json)
 
+        base_url = html_lib.escape(self.hub.base_url.rstrip('/') + '/', quote=True)
+        html = html.replace('<head>', f'<head>\n<base href="{base_url}">', 1)
         html = html.replace('="/beakerhub/', f'="{asset_prefix}')
         html = html.replace("</head>", f'<script id="site-config" type="application/json">{config_json}</script>\n</head>')
 
