@@ -19,17 +19,33 @@ jobs:
         permissions:
             id-token: write
         steps:
+            - name: Checkout
+              uses: actions/checkout@v5
+              with:
+                ref: ${{ github.event.workflow_run.head_branch }}
+
+            - name: Set up Python
+              uses: actions/setup-python@v5
+              with:
+                python-version: '3.11'
+
+            - name: Verify tag matches project version
+              shell: bash
+              run: |
+                  python -c 'import os, sys, tomllib
+                  with open("pyproject.toml", "rb") as f:
+                      version = tomllib.load(f)["tool"]["bumpversion"]["current_version"]
+                  tag = os.environ["GITHUB_REF_NAME"]
+                  ref_type = os.environ["GITHUB_REF_TYPE"]
+                  if ref_type != "tag" or tag != f"v{version}":
+                      sys.exit(f"Expected tag v{version}, got {ref_type} {tag}")'
+
             - name: Apt update and build install
               shell: bash
               run: |
                   sudo apt update || true
                   sudo apt install -y nodejs npm python3-pip || true
                   pip install uv hatch
-
-            - name: Checkout
-              uses: actions/checkout@v5
-              with:
-                ref: ${{ github.event.workflow_run.head_branch }}
 
             - name: make build
               shell: bash
